@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteLaunch Studios — Project Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d12;
+    --sidebar: #111118;
+    --s2: #16161f;
+    --s3: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f2f2f8;
+    --muted: #6b6b8a;
+    --dim: #9898b8;
+    --accent: #ff6b35;
+    --accent2: #ff8c5a;
+    --teal: #00d4aa;
+    --orange: #ffb347;
+    --green: #4ade80;
+    --red: #f87171;
+    --pink: #f472b6;
+    --purple: #a78bfa;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; overflow-x:hidden; font-size:14px; }
+
+  /* Sidebar */
+  .sidebar { width:250px; min-height:100vh; background:var(--sidebar); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:20px 0 24px; position:fixed; top:0; left:0; z-index:100; transition:transform .28s ease; }
+  .logo { padding:0 18px 26px; display:flex; align-items:center; gap:10px; }
+  .logo-mark { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,var(--accent),#ff9a5c); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:#fff; font-family:'Syne',sans-serif; }
+  .logo-text { font-size:15px; font-weight:700; letter-spacing:-.3px; font-family:'Syne',sans-serif; }
+  .logo-sub { font-size:10px; color:var(--muted); letter-spacing:.3px; margin-top:1px; }
+  .nav-sec { padding:0 10px; }
+  .nav-lbl { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:0 10px; margin:14px 0 4px; display:block; }
+  .nav-item { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:7px; cursor:pointer; color:var(--dim); font-size:13.5px; transition:all .12s; position:relative; user-select:none; }
+  .nav-item:hover { background:rgba(255,255,255,0.05); color:var(--text); }
+  .nav-item.active { background:rgba(255,107,53,0.1); color:#ff8c5a; font-weight:500; }
+  .nav-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .nav-count { margin-left:auto; background:rgba(255,255,255,0.08); color:var(--dim); font-size:11px; font-weight:500; padding:1px 7px; border-radius:20px; }
+  .hr { height:1px; background:var(--border); margin:10px 18px; }
+  .sidebar-foot { margin-top:auto; padding:0 10px; }
+  .user-row { display:flex; align-items:center; gap:10px; padding:10px; border-radius:8px; cursor:pointer; transition:background .12s; }
+  .user-row:hover { background:rgba(255,255,255,0.05); }
+  .av { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff9a5c); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0; }
+  .u-name { font-size:13px; font-weight:500; }
+  .u-role { font-size:11px; color:var(--muted); }
+
+  /* Main */
+  .main { margin-left:250px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+  .topbar { padding:18px 30px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:rgba(26,26,46,.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:50; }
+  .pg-title { font-size:18px; font-weight:600; letter-spacing:-.2px; }
+  .pg-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .tb-right { display:flex; align-items:center; gap:10px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:7px; font-size:13px; font-weight:500; cursor:pointer; border:none; font-family:'Inter',sans-serif; transition:all .13s; }
+  .btn-p { background:linear-gradient(135deg,var(--accent),#ff9a5c); color:#fff; }
+  .btn-p:hover { background:linear-gradient(135deg,#e85a25,var(--accent)); transform:translateY(-1px); box-shadow:0 4px 16px rgba(255,107,53,.3); }
+  .btn-g { background:transparent; color:var(--dim); border:1px solid var(--border2); }
+  .btn-g:hover { background:rgba(255,255,255,.05); color:var(--text); }
+  .icon-btn { width:36px; height:36px; border-radius:7px; background:rgba(255,255,255,.05); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; transition:background .12s; }
+  .icon-btn:hover { background:rgba(255,255,255,.09); }
+  .n-dot { position:absolute; top:7px; right:7px; width:6px; height:6px; background:var(--pink); border-radius:50%; border:1.5px solid var(--bg); }
+
+  /* Content */
+  .content { padding:26px 30px; flex:1; }
+
+  /* Stats */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:26px; }
+  .stat { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; transition:border-color .15s; animation:fadeUp .35s ease both; }
+  .stat:hover { border-color:var(--border2); }
+  .stat:nth-child(1){animation-delay:.04s} .stat:nth-child(2){animation-delay:.08s} .stat:nth-child(3){animation-delay:.12s} .stat:nth-child(4){animation-delay:.16s}
+  .stat-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .stat-lbl { font-size:12px; font-weight:500; color:var(--muted); }
+  .stat-ico { width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .stat-val { font-size:26px; font-weight:700; letter-spacing:-1px; line-height:1; margin-bottom:6px; }
+  .trend { font-size:11px; font-weight:500; display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:20px; }
+  .t-up { background:rgba(102,187,106,.1); color:var(--green); }
+  .t-down { background:rgba(239,83,80,.1); color:var(--red); }
+  .t-n { background:rgba(255,255,255,.06); color:var(--muted); }
+
+  /* Two col */
+  .two-col { display:grid; grid-template-columns:1fr 335px; gap:15px; margin-bottom:18px; }
+
+  /* Card */
+  .card { background:var(--s2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .card-hd { padding:15px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+  .c-title { font-size:14px; font-weight:600; }
+  .c-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .c-link { font-size:12px; color:var(--accent2); cursor:pointer; font-weight:500; }
+  .c-link:hover { text-decoration:underline; }
+  
+  /* Footer */
+  .footer { padding:20px 30px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .footer-brand { display:flex; align-items:center; gap:8px; }
+  .footer-logo { width:22px; height:22px; border-radius:6px; background:linear-gradient(135deg,var(--accent),#ff9a5c); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; font-family:'Syne',sans-serif; }
+  .footer-text { font-size:12px; color:var(--muted); }
+  .footer-text strong { color:var(--dim); font-weight:600; }
+  .footer-links { display:flex; gap:18px; }
+  .footer-link { font-size:12px; color:var(--muted); cursor:pointer; transition:color .12s; }
+  .footer-link:hover { color:var(--accent); }
+
+  /* Projects */
+  .proj { padding:11px 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .1s; }
+  .proj:last-child { border-bottom:none; }
+  .proj:hover { background:rgba(255,255,255,.02); }
+  .p-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .p-info { flex:1; min-width:0; }
+  .p-name { font-size:13px; font-weight:500; margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prog { height:3px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+  .prog-f { height:100%; border-radius:2px; }
+  .p-right { text-align:right; flex-shrink:0; }
+  .p-pct { font-size:13px; font-weight:600; }
+  .p-due { font-size:11px; color:var(--muted); margin-top:2px; }
+
+  /* Tasks */
+  .task { padding:11px 20px; display:flex; align-items:center; gap:11px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .1s, opacity .3s, max-height .35s, padding .35s; max-height:70px; overflow:hidden; }
+  .task:last-child { border-bottom:none; }
+  .task:hover { background:rgba(255,255,255,.02); }
+  .task.out { opacity:0; max-height:0; padding-top:0; padding-bottom:0; border-bottom:none; pointer-events:none; }
+  .chk { width:17px; height:17px; border-radius:50%; border:1.5px solid var(--border2); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; font-size:9px; color:transparent; }
+  .chk:hover { border-color:var(--accent); }
+  .t-text { flex:1; font-size:13px; }
+  .t-proj { font-size:11px; color:var(--muted); margin-top:2px; }
+  .bdg { font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; flex-shrink:0; }
+  .high { background:rgba(239,83,80,.1); color:#ef9a9a; }
+  .med { background:rgba(255,152,0,.1); color:#ffcc02; }
+  .low { background:rgba(102,187,106,.1); color:var(--green); }
+  .empty { padding:28px 20px; text-align:center; color:var(--muted); font-size:13px; display:none; }
+
+  /* Team */
+  .team-g { display:grid; grid-template-columns:repeat(3,1fr); gap:11px; padding:15px 18px; }
+  .member { display:flex; align-items:center; gap:10px; padding:11px 13px; background:var(--s3); border:1px solid var(--border); border-radius:9px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .member:hover { border-color:var(--border2); transform:translateY(-1px); }
+  .m-av { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0; }
+  .m-name { font-size:13px; font-weight:500; }
+  .m-role { font-size:11px; color:var(--muted); }
+  .s-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-left:auto; }
+  .s-on { background:var(--green); box-shadow:0 0 5px var(--green); }
+  .s-aw { background:var(--orange); }
+  .s-off { background:var(--muted); }
+
+  /* Activity */
+  .act { padding:11px 20px; display:flex; gap:12px; border-bottom:1px solid var(--border); }
+  .act:last-child { border-bottom:none; }
+  .act-ic { width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; margin-top:1px; }
+  .act-txt { font-size:13px; line-height:1.5; color:var(--dim); }
+  .act-txt strong { color:var(--text); font-weight:500; }
+  .act-t { font-size:11px; color:var(--muted); margin-top:3px; }
+
+  /* Modal */
+  .modal-wrap { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:300; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+  .modal-wrap.show { display:flex; }
+  .modal { background:var(--s2); border:1px solid var(--border2); border-radius:12px; padding:26px; width:90%; max-width:420px; animation:fadeUp .18s ease; }
+  .modal h2 { font-size:16px; font-weight:600; margin-bottom:20px; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:6px; }
+  .field input, .field select { width:100%; background:var(--s3); border:1px solid var(--border); border-radius:7px; padding:9px 13px; color:var(--text); font-size:13px; font-family:'Plus Jakarta Sans',sans-serif; outline:none; transition:border-color .13s; }
+  .field input:focus, .field select:focus { border-color:var(--accent); }
+  .field select option { background:var(--s2); }
+  .m-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+  /* Mobile */
+  .m-tog { display:none; position:fixed; top:14px; left:14px; z-index:200; background:var(--s2); border:1px solid var(--border); border-radius:7px; width:36px; height:36px; align-items:center; justify-content:center; cursor:pointer; font-size:16px; }
+  .m-ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:90; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.team-g{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.m-tog{display:flex}.m-ov.show{display:block}.content{padding:18px 14px}.topbar{padding:14px 18px}.stats{grid-template-columns:1fr 1fr;gap:10px}}
+  @media(max-width:480px){.team-g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<button class="m-tog" onclick="toggleSidebar()">☰</button>
+<div class="m-ov" id="m-ov" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div>
+      <div class="logo-text">SiteLaunch</div>
+      <div class="logo-sub">CLIENT DASHBOARD</div>
+    </div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-item active" onclick="setActive(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="setActive(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      My Tasks
+      <span class="nav-count" id="nav-cnt">7</span>
+    </div>
+    <div class="nav-item" onclick="setActive(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Timeline
+    </div>
+    <div class="nav-item" onclick="setActive(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Team
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="nav-sec">
+    <span class="nav-lbl">Projects</span>
+    <div class="nav-item" onclick="setActive(this)"><span class="nav-dot" style="background:#7c4dff"></span>Website Redesign</div>
+    <div class="nav-item" onclick="setActive(this)"><span class="nav-dot" style="background:#00bcd4"></span>Mobile App</div>
+    <div class="nav-item" onclick="setActive(this)"><span class="nav-dot" style="background:#ff9800"></span>Marketing Q2</div>
+    <div class="nav-item" onclick="setActive(this)"><span class="nav-dot" style="background:#f06292"></span>Brand Refresh</div>
+    <div class="nav-item" onclick="setActive(this)"><span class="nav-dot" style="background:#66bb6a"></span>Analytics Platform</div>
+  </div>
+  <div class="hr"></div>
+  <div class="nav-sec">
+    <div class="nav-item" onclick="setActive(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Settings
+    </div>
+  </div>
+  <div class="sidebar-foot">
+    <div style="padding:0 10px 10px">
+      <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="font-size:11px;font-weight:600;color:var(--accent);margin-bottom:4px">🚀 Need a new website?</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5">SiteLaunch builds fast, modern sites. <span style="color:var(--accent);cursor:pointer;text-decoration:underline">Get a quote →</span></div>
+      </div>
+    </div>
+    <div class="user-row">
+      <div class="av">AC</div>
+      <div><div class="u-name">Alberto C.</div><div class="u-role">SiteLaunch Studios</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="pg-title" style="font-family:'Syne',sans-serif">Project Dashboard</div>
+      <div class="pg-sub" id="greeting">SiteLaunch Studios · Feb 23, 2026</div>
+    </div>
+    <div class="tb-right">
+      <button class="btn btn-g">Filter</button>
+      <button class="btn btn-p" onclick="openModal()">+ New Task</button>
+      <div class="icon-btn">🔔<div class="n-dot"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-top"><span class="stat-lbl">Active Projects</span><div class="stat-ico" style="background:rgba(124,77,255,.12)">📁</div></div>
+        <div class="stat-val" style="color:#b39ddb">12</div>
+        <span class="trend t-up">↑ 2 this month</span>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-lbl">Tasks Open</span><div class="stat-ico" style="background:rgba(0,188,212,.1)">📋</div></div>
+        <div class="stat-val" style="color:#80deea" id="s-open">7</div>
+        <span class="trend t-n" id="s-of">of 7 total</span>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-lbl">Completed Today</span><div class="stat-ico" style="background:rgba(102,187,106,.1)">✅</div></div>
+        <div class="stat-val" style="color:#a5d6a7" id="s-done">0</div>
+        <span class="trend t-up" id="s-done-lbl">keep going!</span>
+      </div>
+      <div class="stat">
+        <div class="stat-top"><span class="stat-lbl">Overdue</span><div class="stat-ico" style="background:rgba(239,83,80,.1)">⚠️</div></div>
+        <div class="stat-val" style="color:#ef9a9a">2</div>
+        <span class="trend t-down">needs attention</span>
+      </div>
+    </div>
+
+    <!-- Projects + Tasks -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="c-title">Active Projects</div><div class="c-sub">5 projects in progress</div></div>
+          <span class="c-link">View all →</span>
+        </div>
+        <div>
+          <div class="proj"><div class="p-dot" style="background:#7c4dff"></div><div class="p-info"><div class="p-name">Website Redesign</div><div class="prog"><div class="prog-f" style="width:72%;background:#7c4dff"></div></div></div><div class="p-right"><div class="p-pct" style="color:#b39ddb">72%</div><div class="p-due">Mar 15</div></div></div>
+          <div class="proj"><div class="p-dot" style="background:#00bcd4"></div><div class="p-info"><div class="p-name">Mobile App</div><div class="prog"><div class="prog-f" style="width:45%;background:#00bcd4"></div></div></div><div class="p-right"><div class="p-pct" style="color:#80deea">45%</div><div class="p-due">Apr 2</div></div></div>
+          <div class="proj"><div class="p-dot" style="background:#ff9800"></div><div class="p-info"><div class="p-name">Marketing Q2</div><div class="prog"><div class="prog-f" style="width:28%;background:#ff9800"></div></div></div><div class="p-right"><div class="p-pct" style="color:#ffcc80">28%</div><div class="p-due">May 20</div></div></div>
+          <div class="proj"><div class="p-dot" style="background:#f06292"></div><div class="p-info"><div class="p-name">Brand Refresh</div><div class="prog"><div class="prog-f" style="width:89%;background:#f06292"></div></div></div><div class="p-right"><div class="p-pct" style="color:#f48fb1">89%</div><div class="p-due">Feb 28</div></div></div>
+          <div class="proj"><div class="p-dot" style="background:#66bb6a"></div><div class="p-info"><div class="p-name">Analytics Platform</div><div class="prog"><div class="prog-f" style="width:15%;background:#66bb6a"></div></div></div><div class="p-right"><div class="p-pct" style="color:#a5d6a7">15%</div><div class="p-due">Jun 10</div></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="c-title">Today's Tasks</div><div class="c-sub" id="t-sub">7 remaining</div></div>
+          <span class="c-link" onclick="openModal()">+ Add</span>
+        </div>
+        <div id="task-list"></div>
+        <div class="empty" id="empty">🎉 All tasks done for today!</div>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-hd">
+        <div><div class="c-title">Team</div><div class="c-sub">6 members</div></div>
+        <span class="c-link">Manage →</span>
+      </div>
+      <div class="team-g">
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#7c4dff,#e040fb)">SC</div><div><div class="m-name">Sarah Chen</div><div class="m-role">Design Lead</div></div><div class="s-dot s-on"></div></div>
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#00bcd4,#00e5ff)">MR</div><div><div class="m-name">Marcus Reid</div><div class="m-role">Frontend Dev</div></div><div class="s-dot s-on"></div></div>
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#ff9800,#ffd740)">JP</div><div><div class="m-name">Julia Park</div><div class="m-role">Marketing</div></div><div class="s-dot s-aw"></div></div>
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#f06292,#ff80ab)">DK</div><div><div class="m-name">David Kim</div><div class="m-role">Backend Dev</div></div><div class="s-dot s-on"></div></div>
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#66bb6a,#69f0ae)">AL</div><div><div class="m-name">Ana Lopez</div><div class="m-role">Data Analyst</div></div><div class="s-dot s-off"></div></div>
+        <div class="member"><div class="m-av" style="background:linear-gradient(135deg,#5c6bc0,#7986cb)">TN</div><div><div class="m-name">Tom Nash</div><div class="m-role">QA Engineer</div></div><div class="s-dot s-on"></div></div>
+      </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="card">
+      <div class="card-hd"><div class="c-title">Recent Activity</div></div>
+      <div>
+        <div class="act"><div class="act-ic" style="background:rgba(124,77,255,.12)">📋</div><div><div class="act-txt"><strong>Sarah Chen</strong> completed the homepage mockup in Website Redesign</div><div class="act-t">2 hours ago</div></div></div>
+        <div class="act"><div class="act-ic" style="background:rgba(0,188,212,.1)">✅</div><div><div class="act-txt"><strong>Marcus Reid</strong> pushed 3 commits to Mobile App</div><div class="act-t">4 hours ago</div></div></div>
+        <div class="act"><div class="act-ic" style="background:rgba(255,152,0,.1)">⚠️</div><div><div class="act-txt"><strong>Marketing Q2</strong> — milestone deadline approaching in 2 days</div><div class="act-t">6 hours ago</div></div></div>
+        <div class="act"><div class="act-ic" style="background:rgba(102,187,106,.1)">💬</div><div><div class="act-txt"><strong>Julia Park</strong> left a comment on Brand Refresh assets</div><div class="act-t">Yesterday, 5:42 PM</div></div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="footer">
+    <div class="footer-brand">
+      <div class="footer-logo">S</div>
+      <div class="footer-text">Built by <strong>SiteLaunch Studios</strong> · Delivering modern web experiences</div>
+    </div>
+    <div class="footer-links">
+      <span class="footer-link">sitelaunchstudios.com</span>
+      <span class="footer-link">Contact Us</span>
+      <span class="footer-link">Get a Quote</span>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-wrap" id="modal">
+  <div class="modal">
+    <h2>New Task</h2>
+    <div class="field"><label>Task name</label><input id="t-name" placeholder="What needs to be done?" /></div>
+    <div class="field"><label>Project</label>
+      <select id="t-proj">
+        <option>Website Redesign</option><option>Mobile App</option><option>Marketing Q2</option><option>Brand Refresh</option><option>Analytics Platform</option>
+      </select>
+    </div>
+    <div class="field"><label>Priority</label>
+      <select id="t-pri"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select>
+    </div>
+    <div class="m-btns">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="addTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let tasks = [
+    {id:1, name:'Finalize homepage wireframes', project:'Website Redesign', priority:'high'},
+    {id:2, name:'Review API documentation', project:'Mobile App', priority:'med'},
+    {id:3, name:'Prepare Q2 campaign brief', project:'Marketing Q2', priority:'high'},
+    {id:4, name:'Update color palette in Figma', project:'Brand Refresh', priority:'low'},
+    {id:5, name:'Set up analytics dashboard', project:'Analytics Platform', priority:'med'},
+    {id:6, name:'Write unit tests for auth module', project:'Mobile App', priority:'high'},
+    {id:7, name:'Schedule team design review', project:'Website Redesign', priority:'low'},
+  ];
+  let doneCount = 0, nextId = 8, total = 7;
+
+  function updateStats() {
+    const open = tasks.length;
+    document.getElementById('s-open').textContent = open;
+    document.getElementById('s-of').textContent = 'of ' + total + ' total';
+    document.getElementById('s-done').textContent = doneCount;
+    document.getElementById('s-done-lbl').textContent = doneCount === 0 ? 'keep going!' : doneCount + ' completed 🎉';
+    document.getElementById('t-sub').textContent = open === 0 ? 'All done!' : open + ' remaining';
+    document.getElementById('nav-cnt').textContent = open;
+    document.getElementById('empty').style.display = open === 0 ? 'block' : 'none';
+  }
+
+  function render() {
+    const list = document.getElementById('task-list');
+    list.innerHTML = tasks.map(t => `
+      <div class="task" id="tk-${t.id}" onclick="complete(${t.id})">
+        <div class="chk" id="chk-${t.id}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="t-text">${t.name}</div>
+          <div class="t-proj">${t.project}</div>
+        </div>
+        <span class="bdg ${t.priority}">${t.priority.toUpperCase()}</span>
+      </div>`).join('');
+    updateStats();
+  }
+
+  function complete(id) {
+    const el = document.getElementById('tk-' + id);
+    const chk = document.getElementById('chk-' + id);
+    if (!el || el.classList.contains('out')) return;
+    chk.style.cssText = 'background:#66bb6a;border-color:#66bb6a;color:#fff';
+    chk.textContent = '✓';
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => {
+        tasks = tasks.filter(t => t.id !== id);
+        doneCount++;
+        render();
+      }, 350);
+    }, 380);
+  }
+
+  function addTask() {
+    const name = document.getElementById('t-name').value.trim();
+    if (!name) return;
+    tasks.push({id: nextId++, name, project: document.getElementById('t-proj').value, priority: document.getElementById('t-pri').value});
+    total++;
+    render();
+    closeModal();
+    document.getElementById('t-name').value = '';
+  }
+
+  function openModal() { document.getElementById('modal').classList.add('show'); setTimeout(()=>document.getElementById('t-name').focus(),50); }
+  function closeModal() { document.getElementById('modal').classList.remove('show'); }
+  function setActive(el) { document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); }
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('m-ov').classList.toggle('show'); }
+
+  document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal')) closeModal(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+  render();
+</script>
+</body>
+</html>
